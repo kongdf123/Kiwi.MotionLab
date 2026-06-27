@@ -13,7 +13,7 @@
 </template>
 
 <script setup>
-import AppLayout from '../layouts/AppLayout.vue'
+import AppLayout from '@/layouts/AppLayout.vue'
 
-import Card from '../components/Card.vue'
+import Card from '@/components/Card.vue'
 </script>

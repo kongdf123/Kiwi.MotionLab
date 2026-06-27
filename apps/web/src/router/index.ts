@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router' 
+import { createRouter, createWebHistory } from 'vue-router'
 
 export default createRouter({
   history: createWebHistory(),
@@ -7,7 +7,12 @@ export default createRouter({
     {
       path: '/',
       name: 'dashboard',
-      component: () => import('../pages/DashboardPage.vue'),
+      component: () => import('../pages/dashboard/DashboardPage.vue'),
+    },
+    {
+      path: '/session',
+      name: 'session',
+      component: () => import('../pages/sessions/SessionPage.vue'),
     },
   ],
 })
