@@ -22,9 +22,9 @@ import { onMounted } from 'vue'
 const session = useSessionStore()
 
 onMounted(() => {
-  setInterval(() => {
-    const value = Math.floor(500 + Math.random() * 500)
-    session.pushForce(value)
-  }, 300)
+  // setInterval(() => {
+  //   const value = Math.floor(500 + Math.random() * 500)
+  //   session.pushForce(value)
+  // }, 300)
 })
 </script>

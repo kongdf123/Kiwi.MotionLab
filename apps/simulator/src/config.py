@@ -1,0 +1,3 @@
+WS_URL = "ws://localhost:3000"
+SESSION_ID = "S001"
+SAMPLE_RATE_HZ = 10

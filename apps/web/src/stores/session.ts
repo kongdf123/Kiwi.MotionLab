@@ -1,23 +1,57 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
+import { io, Socket } from 'socket.io-client'
 
 export type SessionState = 'IDLE' | 'READY' | 'RUNNING' | 'PAUSED' | 'COMPLETED'
 
+interface SessionDataEvent {
+  sessionId: string
+  timestamp: number
+  payload: {
+    force: number
+  }
+}
+
+let socket: Socket | null = null
+
 export const useSessionStore = defineStore('session', () => {
+  // -----------------------------
+  // STATE
+  // -----------------------------
   const state = ref<SessionState>('IDLE')
 
   const selectedAthlete = ref<any>(null)
 
   const forceData = ref<number[]>([])
 
+  const sessionId = ref<string | null>(null)
+
+  // -----------------------------
+  // DERIVED
+  // -----------------------------
+  const latestForce = computed(() => forceData.value.at(-1) ?? 0)
+
+  const peakForce = computed(() =>
+    forceData.value.length ? Math.max(...forceData.value) : 0,
+  )
+
+  // -----------------------------
+  // ACTIONS
+  // -----------------------------
   function selectAthlete(a: any) {
     selectedAthlete.value = a
     state.value = 'READY'
   }
 
   function start() {
+    if (!selectedAthlete.value) return
+
     state.value = 'RUNNING'
     forceData.value = []
+
+    sessionId.value = `S-${Date.now()}`
+
+    connectSocket()
   }
 
   function pause() {
@@ -27,24 +61,71 @@ export const useSessionStore = defineStore('session', () => {
   function reset() {
     state.value = 'IDLE'
     forceData.value = []
+    sessionId.value = null
+
+    disconnectSocket()
   }
 
   function pushForce(v: number) {
     if (state.value !== 'RUNNING') return
     forceData.value.push(v)
+
+    // prevent unbounded memory growth (important in real systems)
+    if (forceData.value.length > 1000) {
+      forceData.value.shift()
+    }
   }
 
-  const latestForce = computed(() => forceData.value.at(-1) ?? 0)
+  // -----------------------------
+  // SOCKET.IO LAYER (REAL-TIME)
+  // -----------------------------
+  function connectSocket() {
+    if (socket) return
 
+    socket = io('http://localhost:3000', {
+      transports: ['websocket'],
+    })
+
+    socket.on('connect', () => {
+      console.log('[Session] connected:', socket?.id)
+    })
+
+    socket.on('session:data', (msg: SessionDataEvent) => {
+      if (!msg?.payload?.force) return
+
+      pushForce(msg.payload.force)
+    })
+
+    socket.on('disconnect', () => {
+      console.log('[Session] disconnected')
+    })
+  }
+
+  function disconnectSocket() {
+    if (!socket) return
+
+    socket.disconnect()
+    socket = null
+  }
+
+  // -----------------------------
+  // EXPOSE
+  // -----------------------------
   return {
+    // state
     state,
     selectedAthlete,
     forceData,
+    sessionId,
+
+    // derived
     latestForce,
+    peakForce,
+
+    // actions
     selectAthlete,
     start,
     pause,
     reset,
-    pushForce,
   }
 })
