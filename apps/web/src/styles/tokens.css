@@ -1,0 +1,43 @@
+:root {
+  --bg: #07111d;
+
+  --surface: #101b2c;
+
+  --surface-2: #162437;
+
+  --border: #243147;
+
+  --primary: #0f4cff;
+
+  --success: #17c964;
+
+  --danger: #ff4d6d;
+
+  --text: #f8fafc;
+
+  --muted: #8f9db1;
+
+  --sidebar-width: 280px;
+
+  --topbar-height: 72px;
+
+  --radius: 12px;
+
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+
+  color: var(--text);
+
+  font-family: Inter, sans-serif;
+}
