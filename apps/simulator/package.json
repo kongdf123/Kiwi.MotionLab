@@ -1,0 +1,10 @@
+{
+  "name": "simulator",
+  "private": true,
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "python main.py",
+    "start": "python main.py"
+  },
+  "dependencies": {}
+}
