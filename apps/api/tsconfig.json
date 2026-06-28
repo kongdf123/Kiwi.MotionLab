@@ -1,13 +1,13 @@
 {
   "compilerOptions": {
     "target": "ES2021",
-    "module": "CommonJS",
+    "module": "CommonJS", 
     "lib": ["ES2021"],
 
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
 
-    "strict": true,
+    "strict": true, 
 
     "esModuleInterop": true,
     "skipLibCheck": true
