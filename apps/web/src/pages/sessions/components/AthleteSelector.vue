@@ -6,7 +6,12 @@
       v-for="a in athletes"
       :key="a.id"
       class="p-2 rounded hover:bg-[var(--surface-2)] cursor-pointer"
-      @click="session.selectAthlete(a)"
+      @click="
+        session.selectAthlete({
+          athleteId: a.id,
+          sessionId: `S00${a.id.slice(-1)}`,
+        })
+      "
     >
       {{ a.name }}
     </div>
@@ -19,8 +24,14 @@ import { useSessionStore } from '@/stores/session'
 const session = useSessionStore()
 
 const athletes = [
-  { id: 1, name: 'Athlete A' },
-  { id: 2, name: 'Athlete B' },
-  { id: 3, name: 'Athlete C' },
+  {
+    id: 'A001',
+    name: 'Runner Alpha',
+  },
+
+  {
+    id: 'A002',
+    name: 'Runner Beta',
+  },
 ]
 </script>

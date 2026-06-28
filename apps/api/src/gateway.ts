@@ -1,29 +1,67 @@
-import 'reflect-metadata'
 import {
+  ConnectedSocket,
+  MessageBody,
+  SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
-  SubscribeMessage,
-  OnGatewayConnection
 } from '@nestjs/websockets'
 
 import { Server, Socket } from 'socket.io'
 
+import { SessionEvent } from './contracts/session-event'
+
 @WebSocketGateway({
   cors: {
-    origin: '*'
-  }
+    origin: '*',
+  },
 })
-export class SessionGateway implements OnGatewayConnection {
-
+export class SessionGateway {
   @WebSocketServer()
   server!: Server
 
-  handleConnection(client: Socket) {
-    console.log('connected:', client.id)
+  // -------------------------
+  // JOIN ROOM
+  // -------------------------
+
+  @SubscribeMessage('session:join')
+  joinSession(
+    @ConnectedSocket()
+    client: Socket,
+
+    @MessageBody()
+    sessionId: string,
+  ) {
+    client.join(sessionId)
+
+    console.log(`join ${client.id} → ${sessionId}`)
   }
 
+  // -------------------------
+  // LEAVE ROOM
+  // -------------------------
+
+  @SubscribeMessage('session:leave')
+  leaveSession(
+    @ConnectedSocket()
+    client: Socket,
+
+    @MessageBody()
+    sessionId: string,
+  ) {
+    client.leave(sessionId)
+
+    console.log(`leave ${client.id}`)
+  }
+
+  // -------------------------
+  // STREAM
+  // -------------------------
+
   @SubscribeMessage('session:data')
-  handleSessionData(client: Socket, payload: any) {
-    this.server.emit('session:data', payload)
+  handleData(
+    @MessageBody()
+    payload: SessionEvent,
+  ) {
+    this.server.to(payload.sessionId).emit('session:data', payload)
   }
 }

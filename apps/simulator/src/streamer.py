@@ -1,31 +1,58 @@
 import asyncio
 import json
-import time
 import random
+import time
 import websockets
 
-from src.generators.force import generate_force
-
-SESSION_ID = "S001"
+SESSIONS = [
+    ("S001", "A001"),
+    ("S002", "A002")
+]
 
 async def stream():
-    uri = "ws://localhost:3000"
+
+    uri = "ws://localhost:3000/socket.io/?EIO=4&transport=websocket"
 
     async with websockets.connect(uri) as ws:
 
         while True:
-            event = {
-                "type": "session:data",
-                "sessionId": SESSION_ID,
-                "timestamp": int(time.time() * 1000),
-                "payload": {
-                    "force": generate_force()
+
+            for s, a in SESSIONS:
+
+                event = {
+                    "type": "session:data",
+                    "sessionId": s,
+                    "athleteId": a,
+                    "timestamp":
+                    int(
+                        time.time()
+                        *
+                        1000
+                    ),
+
+                    "payload": {
+                        "force":
+                        random.randint(
+                            450,
+                            950
+                        )
+                    }
                 }
-            }
 
-            await ws.send(json.dumps(event))
+                packet = (
+                    '42'
+                    +
+                    json.dumps(
+                        [
+                            'session:data',
+                            event
+                        ]
+                    )
+                )
 
-            await asyncio.sleep(0.1)  # 10Hz
+                await ws.send(packet)
+
+            await asyncio.sleep(.2)
 
 def run_stream():
     asyncio.run(stream())

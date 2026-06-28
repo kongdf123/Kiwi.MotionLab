@@ -38,20 +38,29 @@ export const useSessionStore = defineStore('session', () => {
   // -----------------------------
   // ACTIONS
   // -----------------------------
-  function selectAthlete(a: any) {
-    selectedAthlete.value = a
+  // function selectAthlete(a: any) {
+  //   selectedAthlete.value = a
+  //   state.value = 'READY'
+  // }
+  function selectAthlete(athlete: any) {
+    selectedAthlete.value = athlete
+    sessionId.value = athlete.sessionId
+
     state.value = 'READY'
   }
 
   function start() {
-    if (!selectedAthlete.value) return
+    if (!selectedAthlete.value) {
+      return
+    }
 
     state.value = 'RUNNING'
     forceData.value = []
-
     sessionId.value = `S-${Date.now()}`
 
     connectSocket()
+
+    socket?.emit('session:join', sessionId.value)
   }
 
   function pause() {
@@ -59,11 +68,14 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   function reset() {
-    state.value = 'IDLE'
-    forceData.value = []
-    sessionId.value = null
+    if (sessionId.value) {
+      socket?.emit('session:leave', sessionId.value)
+    }
 
     disconnectSocket()
+
+    state.value = 'IDLE'
+    forceData.value = []
   }
 
   function pushForce(v: number) {
@@ -90,8 +102,15 @@ export const useSessionStore = defineStore('session', () => {
       console.log('[Session] connected:', socket?.id)
     })
 
-    socket.on('session:data', (msg: SessionDataEvent) => {
-      if (!msg?.payload?.force) return
+    // socket.on('session:data', (msg: SessionDataEvent) => {
+    //   if (!msg?.payload?.force) return
+
+    //   pushForce(msg.payload.force)
+    // })
+    socket.on('session:data', (msg) => {
+      if (msg.sessionId !== sessionId.value) {
+        return
+      }
 
       pushForce(msg.payload.force)
     })
