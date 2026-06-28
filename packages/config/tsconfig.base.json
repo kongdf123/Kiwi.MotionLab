@@ -1,21 +1,12 @@
 {
 	"compilerOptions": {
 		"target": "ES2022",
-
 		"module": "ESNext",
-
 		"strict": true,
-
 		"moduleResolution": "Bundler",
-
 		"allowSyntheticDefaultImports": true,
-
 		"resolveJsonModule": true,
-
-		"skipLibCheck": true,
-
-		"baseUrl": ".",
-
+		"skipLibCheck": true, 
 		"paths": {
 			"@/*": ["./src/*"]
 		}

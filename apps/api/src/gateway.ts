@@ -62,6 +62,7 @@ export class SessionGateway {
     @MessageBody()
     payload: SessionEvent,
   ) {
+    //console.log(payload)
     this.server.to(payload.sessionId).emit('session:data', payload)
   }
 }

@@ -56,7 +56,8 @@ export const useSessionStore = defineStore('session', () => {
 
     state.value = 'RUNNING'
     forceData.value = []
-    sessionId.value = `S-${Date.now()}`
+    sessionId.value = selectedAthlete.value.sessionId
+    // `S-${Date.now()}`
 
     connectSocket()
 
@@ -100,6 +101,12 @@ export const useSessionStore = defineStore('session', () => {
 
     socket.on('connect', () => {
       console.log('[Session] connected:', socket?.id)
+
+      console.log('[Session] joining session:', sessionId.value)
+      socket?.emit(
+        'session:join',
+        sessionId.value,
+      )
     })
 
     // socket.on('session:data', (msg: SessionDataEvent) => {
@@ -107,7 +114,7 @@ export const useSessionStore = defineStore('session', () => {
 
     //   pushForce(msg.payload.force)
     // })
-    socket.on('session:data', (msg) => {
+    socket.on('session:data', (msg: SessionDataEvent) => {
       if (msg.sessionId !== sessionId.value) {
         return
       }

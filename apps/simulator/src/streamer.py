@@ -35,11 +35,8 @@ def run_stream():
 
             payload = {
                 "type": "session:data",
-
                 "sessionId": session_id,
-
                 "athleteId": athlete_id,
-
                 "timestamp":
                 int(
                     time.time()
