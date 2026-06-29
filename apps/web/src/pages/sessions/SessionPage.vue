@@ -17,7 +17,7 @@
 
       <!-- Right Panel -->
       <div class="col-span-3 space-y-4">
-        <MetricsPanel />
+        <SessionMetrics />
       </div>
     </div>
   </AppLayout>
@@ -30,5 +30,5 @@ import AthleteSelector from './components/AthleteSelector.vue'
 import SessionControl from './components/SessionControl.vue'
 import SessionStateCard from './components/SessionStateCard.vue'
 import LiveForceChart from './components/LiveForceChart.vue'
-import MetricsPanel from './components/MetricsPanel.vue'
+import SessionMetrics from './components/SessionMetrics.vue'
 </script>

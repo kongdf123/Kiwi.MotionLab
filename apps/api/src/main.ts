@@ -2,9 +2,10 @@ import 'reflect-metadata'
 import { NestFactory } from '@nestjs/core'
 import { Module } from '@nestjs/common'
 import { SessionGateway } from './gateway'
+import { AnalyticsService } from './analytics/analytics.service'
 
 @Module({
-  providers: [SessionGateway],
+  providers: [AnalyticsService, SessionGateway],
 })
 class AppModule {}
 

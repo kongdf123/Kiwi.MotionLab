@@ -26,6 +26,13 @@ export const useSessionStore = defineStore('session', () => {
 
   const sessionId = ref<string | null>(null)
 
+  const metrics = ref({
+    peakForce: 0,
+    avgForce: 0,
+    fatigueIndex: 0,
+    sampleCount: 0,
+  })
+
   // -----------------------------
   // DERIVED
   // -----------------------------
@@ -103,10 +110,7 @@ export const useSessionStore = defineStore('session', () => {
       console.log('[Session] connected:', socket?.id)
 
       console.log('[Session] joining session:', sessionId.value)
-      socket?.emit(
-        'session:join',
-        sessionId.value,
-      )
+      socket?.emit('session:join', sessionId.value)
     })
 
     // socket.on('session:data', (msg: SessionDataEvent) => {
@@ -121,6 +125,16 @@ export const useSessionStore = defineStore('session', () => {
 
       pushForce(msg.payload.force)
     })
+
+    socket.on(
+      'session:metrics',
+
+      (data) => {
+        if (data.sessionId !== sessionId.value) return
+
+        metrics.value = data
+      },
+    )
 
     socket.on('disconnect', () => {
       console.log('[Session] disconnected')
@@ -142,6 +156,7 @@ export const useSessionStore = defineStore('session', () => {
     state,
     selectedAthlete,
     forceData,
+    metrics,
     sessionId,
 
     // derived
