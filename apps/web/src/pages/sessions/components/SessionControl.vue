@@ -5,10 +5,9 @@
     <div class="text-sm text-[var(--muted)]">Controls</div>
 
     <button @click="session.start" class="btn">Start</button>
-
     <button @click="session.pause" class="btn">Pause</button>
-
     <button @click="session.reset" class="btn">Reset</button>
+    <button @click="session.replay" class="btn">Replay</button>
   </div>
 </template>
 

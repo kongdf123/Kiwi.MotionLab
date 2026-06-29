@@ -32,6 +32,7 @@ export const useSessionStore = defineStore('session', () => {
     fatigueIndex: 0,
     sampleCount: 0,
   })
+  const history = ref<string[]>([])
 
   // -----------------------------
   // DERIVED
@@ -84,6 +85,16 @@ export const useSessionStore = defineStore('session', () => {
 
     state.value = 'IDLE'
     forceData.value = []
+  }
+
+  function replay() {
+    if (!sessionId.value) return
+
+    socket?.emit(
+      'session:replay',
+
+      sessionId.value,
+    )
   }
 
   function pushForce(v: number) {
@@ -158,6 +169,7 @@ export const useSessionStore = defineStore('session', () => {
     forceData,
     metrics,
     sessionId,
+    history,
 
     // derived
     latestForce,
@@ -168,5 +180,6 @@ export const useSessionStore = defineStore('session', () => {
     start,
     pause,
     reset,
+    replay,
   }
 })

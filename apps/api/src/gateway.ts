@@ -5,12 +5,13 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets'
+import { Inject } from '@nestjs/common'
 
 import { Server, Socket } from 'socket.io'
 
 import { SessionEvent } from './contracts/session-event'
 import { AnalyticsService } from './analytics/analytics.service'
-import { Inject } from '@nestjs/common'
+import { SessionStore } from './storage/session.store'
 
 @WebSocketGateway({
   cors: {
@@ -21,8 +22,10 @@ export class SessionGateway {
   // constructor(private readonly analyticsService: AnalyticsService) {
   //   console.log('Analytics injected:', !!analyticsService)
   // }
-    constructor(
-    @Inject(AnalyticsService) private readonly analyticsService: AnalyticsService,
+  constructor(
+    @Inject(AnalyticsService)
+    private readonly analyticsService: AnalyticsService,
+    @Inject(SessionStore) private readonly sessionStore: SessionStore,
   ) {
     console.log('Analytics injected:', !!analyticsService)
   }
@@ -74,6 +77,13 @@ export class SessionGateway {
     payload: SessionEvent,
   ) {
     //console.log(payload)
+    this.sessionStore.append(
+      payload.sessionId,
+      payload.athleteId,
+      payload.payload.force,
+      payload.timestamp,
+    )
+
     this.server.to(payload.sessionId).emit('session:data', payload)
 
     const force = payload?.payload?.force
@@ -87,5 +97,34 @@ export class SessionGateway {
     const metrics = this.analyticsService?.ingest(payload.sessionId, force)
 
     this.server.to(payload.sessionId).emit('session:metrics', metrics)
+  }
+
+  // -------------------------
+  // REPLAY
+  // -------------------------
+  @SubscribeMessage('session:replay')
+  async replay(
+    @MessageBody()
+    sessionId: string,
+  ) {
+    const session = this.sessionStore.get(sessionId)
+
+    if (!session) return
+
+    for (const sample of session.samples) {
+      await new Promise((r) => setTimeout(r, 100))
+
+      this.server.to(sessionId).emit(
+        'session:data',
+
+        {
+          sessionId,
+
+          payload: {
+            force: sample.force,
+          },
+        },
+      )
+    }
   }
 }

@@ -3,9 +3,10 @@ import { NestFactory } from '@nestjs/core'
 import { Module } from '@nestjs/common'
 import { SessionGateway } from './gateway'
 import { AnalyticsService } from './analytics/analytics.service'
+import { SessionStore } from './storage/session.store'
 
 @Module({
-  providers: [AnalyticsService, SessionGateway],
+  providers: [AnalyticsService, SessionGateway, SessionStore],
 })
 class AppModule {}
 

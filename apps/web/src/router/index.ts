@@ -14,5 +14,10 @@ export default createRouter({
       name: 'session',
       component: () => import('../pages/sessions/SessionPage.vue'),
     },
+    {
+      path: '/analytics',
+      name: 'analytics',
+      component: () => import('@/pages/analytics/AnalyticsPage.vue'),
+    },
   ],
 })
